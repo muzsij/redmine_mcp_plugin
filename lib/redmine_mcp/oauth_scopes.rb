@@ -13,10 +13,11 @@ module RedmineMcp
   # is safe because effective authority stays the intersection of role
   # permissions and token scopes, and the user consents to the list.
   #
-  # `admin` and `edit_time_entries` stay out and remain step-up only: the user
-  # is not meant to hand administrator authority to a client by default, and
-  # the time entry tools touch only the caller's own entries, which
-  # `edit_own_time_entries` already covers.
+  # `admin`, `edit_time_entries`, and `edit_issue_notes` stay out and remain
+  # step-up only: the user is not meant to hand a client administrator authority
+  # or the right to rewrite other people's notes by default, and the time entry
+  # tools touch only the caller's own entries, which `edit_own_time_entries`
+  # already covers.
   module OauthScopes
     # Argument-dependent write permissions that ride along with the write tools'
     # primary scopes: `manage_subtasks` gates parent_issue_id on create_issue and

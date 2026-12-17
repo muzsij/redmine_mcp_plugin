@@ -1433,7 +1433,8 @@ class McpControllerTest < Redmine::ControllerTest
   end
 
   def test_new_write_tools_are_hidden_and_refused_in_read_only_mode
-    names = %w[update_issue add_issue_relation create_time_entry update_time_entry delete_time_entry]
+    names = %w[update_issue add_issue_relation create_time_entry update_time_entry delete_time_entry
+               update_issue_note delete_issue_note]
     post_mcp rpc('tools/list'), api_key_headers(User.find(1))
     assert_empty names & json_body['result']['tools'].pluck('name')
     names.each do |name|

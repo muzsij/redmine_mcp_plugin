@@ -31,6 +31,8 @@ module RedmineMcp
       edit_own_time_entries: :write,
       edit_time_entries: :write,
       add_issue_notes: :write,
+      edit_own_issue_notes: :write,
+      edit_issue_notes: :write,
       set_notes_private: :write,
       set_issues_private: :write,
       set_own_issues_private: :write,

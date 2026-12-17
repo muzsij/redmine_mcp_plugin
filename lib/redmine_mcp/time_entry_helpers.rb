@@ -12,13 +12,9 @@ module RedmineMcp
       def required_permissions(arguments = {}, user: User.current)
         candidates = %i[edit_own_time_entries edit_time_entries]
         entry = TimeEntryHelpers.own_time_entry(user, arguments['id'])
-        return Tools::Base.challengeable(user, entry.project, candidates) if entry
+        return challengeable(user, entry.project, candidates) if entry
 
-        permission = candidates.find { |candidate| user.allowed_to?(candidate, nil, global: true) }
-        permission ||= candidates.find do |candidate|
-          permission_scopes_can_authorize?(user, permissions: [candidate])
-        end
-        [permission || :edit_own_time_entries]
+        challengeable_anywhere(user, candidates)
       end
     end
 

@@ -113,7 +113,8 @@ module RedmineMcp
         # holds, else one the user's roles in this project grant. Empty when they
         # grant none, because no scope would help then, wherever else the user may
         # hold the permission. An administrator is the exception: the admin scope
-        # helps, and the controller asks for it when no role grants the permission.
+        # helps. It is named outright, because a role in another project may grant
+        # the candidate, and its scope would not help in this one.
         # Pass +tracker+ for a permission that roles can limit to some trackers.
         def challengeable(user, project, candidates, tracker: nil)
           permission = candidates.find { |candidate| user.allowed_to?(candidate, project) }
@@ -123,8 +124,17 @@ module RedmineMcp
             end
           end
           # Not admin?, which is false without the admin scope.
-          permission ||= candidates.first if user[:admin]
+          permission ||= :admin if user[:admin]
           [permission].compact
+        end
+
+        # challengeable for a call that names no readable record: any project counts.
+        def challengeable_anywhere(user, candidates)
+          permission = candidates.find { |candidate| user.allowed_to?(candidate, nil, global: true) }
+          permission ||= candidates.find do |candidate|
+            permission_scopes_can_authorize?(user, permissions: [candidate])
+          end
+          [permission || candidates.first]
         end
 
         def find_project(user, identifier)

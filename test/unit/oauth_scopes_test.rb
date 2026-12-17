@@ -18,8 +18,8 @@ class OauthScopesTest < ActiveSupport::TestCase
 
     assert_equal(
       RedmineMcp::OAUTH_BOOTSTRAP_SCOPES +
-        %w[add_issues edit_issues manage_issue_relations add_issue_notes manage_versions
-           edit_wiki_pages log_time edit_own_time_entries manage_subtasks set_notes_private],
+        %w[add_issues edit_issues manage_issue_relations add_issue_notes edit_own_issue_notes
+           manage_versions edit_wiki_pages log_time edit_own_time_entries manage_subtasks set_notes_private],
       RedmineMcp::OauthScopes.initial
     )
   end
@@ -31,11 +31,11 @@ class OauthScopesTest < ActiveSupport::TestCase
     assert_not_includes RedmineMcp::OauthScopes.initial, 'set_notes_private'
   end
 
-  def test_write_mode_keeps_admin_and_others_time_entries_out
+  def test_write_mode_keeps_admin_and_other_peoples_records_out
     configure('read_only' => '0')
 
     scopes = RedmineMcp::OauthScopes.initial
-    %w[admin edit_time_entries].each do |scope|
+    %w[admin edit_time_entries edit_issue_notes].each do |scope|
       assert_not_includes scopes, scope
     end
   end

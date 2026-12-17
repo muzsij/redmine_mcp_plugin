@@ -220,6 +220,27 @@ class IssueWriteToolsTest < Redmine::ControllerTest
     assert_includes response.headers['WWW-Authenticate'], 'scope="admin"'
   end
 
+  # A scope that a role elsewhere grants does not help in this project.
+  def test_an_administrator_is_challenged_for_admin_despite_a_role_in_another_project
+    permissions = %i[set_issues_private set_own_issues_private edit_time_entries edit_own_time_entries]
+    Role.all.each { |role| role.remove_permission!(*permissions) }
+    Role.find(2).add_permission!(*permissions)
+    User.find(MANAGER).update_column(:admin, true)
+    entry = TimeEntry.generate!(user_id: MANAGER, author_id: MANAGER, project_id: 1, issue_id: 1)
+    scopes = 'view_project view_issues view_time_entries edit_issues'
+
+    { 'update_issue' => { 'id' => 1, 'is_private' => true },
+      'update_time_entry' => { 'id' => entry.id, 'comments' => 'Changed' } }.each do |name, arguments|
+      [scopes, "#{scopes} #{permissions.join(' ')}"].each do |granted|
+        call_tool(name, arguments, oauth: granted)
+        assert_response :forbidden, name
+        assert_includes response.headers['WWW-Authenticate'], 'scope="admin"'
+      end
+      call_tool(name, arguments, oauth: "#{scopes} admin")
+      assert_not json_body['result']['isError'], name
+    end
+  end
+
   # --- lookups that must not guess ------------------------------------------
 
   # Ruby reads "1-webshop" as 1, which would write to an unrelated project.

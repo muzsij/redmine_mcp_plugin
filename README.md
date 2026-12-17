@@ -122,12 +122,12 @@ bootstrap scopes
 `view_issues view_project view_wiki_pages view_issue_watchers view_time_entries
 view_private_notes`. With read-only mode off they also include the scope of every
 write tool (`add_issues edit_issues manage_issue_relations add_issue_notes
-manage_versions edit_wiki_pages log_time edit_own_time_entries manage_subtasks
-set_notes_private`), because clients such as Claude do not keep scopes gained
-through step-up across reconnects. `admin` and `edit_time_entries` are still
-requested only through step-up challenges. Each
-challenge is logged as a `[redmine_mcp] insufficient_scope` warning that names the
-tool, the required permissions and the token's scopes.
+edit_own_issue_notes manage_versions edit_wiki_pages log_time
+edit_own_time_entries manage_subtasks set_notes_private`), because clients such
+as Claude do not keep scopes gained through step-up across reconnects. `admin`,
+`edit_time_entries`, and `edit_issue_notes` are still requested only through
+step-up challenges. Each challenge is logged as a `[redmine_mcp] insufficient_scope`
+warning that names the tool, the required permissions and the token's scopes.
 
 A client registered before this change keeps its narrower registered scopes.
 Remove it from the client and reconnect so that it registers again.
@@ -170,6 +170,7 @@ token scopes; tools denied by the user's role remain hidden.
 | Update an issue | `update_issue` (optional `custom_fields`, as on `create_issue`) | `edit_issues`; notes also require `add_issue_notes`, private notes `set_notes_private`; read-only mode must be disabled |
 | Issue relations | `add_issue_relation` | `manage_issue_relations`; read-only mode must be disabled |
 | Add an issue note | `add_issue_note` | `add_issue_notes`; private notes also require `set_notes_private`; read-only mode must be disabled |
+| Edit or delete an issue note | `update_issue_note`, `delete_issue_note` | `edit_issue_notes`, or `edit_own_issue_notes` for the caller's own notes; changing whether a note is private also requires `set_notes_private`; read-only mode must be disabled; deletion is marked destructive |
 | Time entries | `list_time_entries` | `view_time_entries`; includes filtered `total_hours` |
 | Log time | `create_time_entry` | `log_time`; logs as the caller; read-only mode must be disabled |
 | Edit or delete own time | `update_time_entry`, `delete_time_entry` | `edit_own_time_entries` or `edit_time_entries`; read-only mode must be disabled; deletion is marked destructive |
@@ -191,6 +192,11 @@ the caller may not set is refused with an error, and nothing from that call is s
 
 A token that may write but lacks `view_issues` cannot change, relate, comment on, or log
 time on an issue, because it may not read it.
+
+`update_issue_note` and `delete_issue_note` take the journal `id` that `get_issue`
+returns, not the note number shown in the browser. As in Redmine itself, deleting a
+note clears its text: field changes recorded in the same journal stay in the history,
+and attached files stay on the issue.
 
 `search_issues` accepts native Redmine filters through `filters`, including named
 assignees/authors, status, dates, custom fields, and native numeric IDs. Conditions
@@ -378,6 +384,8 @@ Changes since then:
   through a server-side download with `upload_attachment_from_url`, which is off by
   default, `https` only, and refuses internal addresses; or as up to 64 KiB of
   base64 with `upload_attachment_content`. See [Attaching files](#attaching-files).
+- **Editing notes:** `update_issue_note` and `delete_issue_note` change or remove an
+  existing issue note under Redmine's own note permissions.
 - **Field changes always reach the history:** `update_issue` always opens a
   journal, so changes made without a note are recorded on the issue.
 - **Works with Claude's connectors:** dynamic client registration accepts

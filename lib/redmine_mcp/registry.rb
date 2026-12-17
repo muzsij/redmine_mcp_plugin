@@ -24,6 +24,8 @@ module RedmineMcp
           Tools::UpdateIssue,
           Tools::AddIssueRelation,
           Tools::AddIssueNote,
+          Tools::UpdateIssueNote,
+          Tools::DeleteIssueNote,
           Tools::CreateAttachmentUpload,
           Tools::UploadAttachmentFromUrl,
           Tools::UploadAttachmentContent,
