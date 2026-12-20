@@ -1,0 +1,47 @@
+hu:
+  redmine_mcp:
+    settings:
+      section_endpoint: Végpont
+      section_authentication: Hitelesítési módok
+      section_behaviour: Működés
+      enabled: MCP végpont engedélyezése
+      enabled_hint: "A POST %{url} címet szolgálja ki. Alapértelmezés szerint ki van kapcsolva."
+      auth_oauth2: OAuth2 (ajánlott)
+      auth_oauth2_hint: "Felhasználónkénti hozzáférési tokenek, amelyeket a Redmine saját OAuth2 szolgáltatója állít ki. Minden token csak a számára engedélyezett hatókörökre (scope) érvényes, így a felhasználónál szigorúan kevesebb joga is lehet. Alkalmazásokat az Adminisztráció > Applications oldalon lehet regisztrálni."
+      auth_api_key: REST API kulcs
+      auth_api_key_hint: "Az X-Redmine-API-Key fejléc, ahogyan a REST API is használja. Azonosítja a felhasználót, de annak összes jogosultságával jár, és ezt nem lehet szűkíteni."
+      auth_basic: HTTP Basic
+      auth_basic_hint: "Felhasználónév és jelszó, vagy felhasználónévként megadott API kulcs. Minden kéréssel újra felhasználható hitelesítő adatokat küld. Bekapcsolt kétfaktoros hitelesítéssel rendelkező fiókoknál nem használható."
+      auth_session: Böngésző munkamenet-sütije
+      auth_session_hint: "Elfogadja a meglévő, bejelentkezett Redmine munkamenetet. Csak a böngészőben futó klienseknél hasznos, és ez az egyetlen mód, amely ki van téve a webhelyközi kéréshamisításnak (CSRF). A kéréseket a rendszer elutasítja, ha az Origin fejléc nem egyezik ezzel a Redmine-nal vagy az alábbi bejegyzések egyikével."
+      read_only: Csak olvasható mód
+      read_only_hint: "Elrejt és elutasít minden olyan eszközt, amely adatot hoz létre vagy módosít. Alapértelmezés szerint be van kapcsolva."
+      allowed_origins: További engedélyezett originek
+      allowed_origins_hint: "Soronként egy, pl. https://app.example.com. Ennek a Redmine-nak a saját originje mindig engedélyezett. Az Origin fejléc nélküli kéréseket ez nem érinti; a nem böngészőben futó MCP kliensek általában ilyeneket küldenek."
+      max_results: Találatok maximális száma hívásonként
+      max_results_hint: "Egy eszköz legfeljebb ennyi sort adhat vissza. A felső korlát %{max}."
+      dcr_enabled: Dinamikus kliensregisztráció engedélyezése (RFC 7591)
+      dcr_enabled_hint: "Alapértelmezés szerint ki van kapcsolva. Bekapcsolva hitelesítés nélküli regisztrációs végpontot nyit, ahol bárki regisztrálhat OAuth2 klienst."
+      section_uploads: Mellékletek feltöltése
+      uploads_intro: "Ha a csak olvasható mód ki van kapcsolva, az AI kliensek fájlokat csatolhatnak a feladatokhoz feltöltési URL-en keresztül, vagy kisebb méretben közvetlenül a hívásba ágyazva. A Redmine mellékletekre vonatkozó méretkorlátja és engedélyezett kiterjesztései itt is érvényesek."
+      url_upload_enabled: Letöltés engedélyezése URL-ről
+      url_upload_enabled_hint: "Alapértelmezés szerint ki van kapcsolva. Bekapcsolva ez a Redmine szerver letölti az AI kliens által megadott https hivatkozásokat, és mellékletként tárolja őket."
+      url_upload_allow_private: Belső címek engedélyezése
+      url_upload_allow_private_hint: "Alapértelmezés szerint ki van kapcsolva. Kikapcsolva a rendszer elutasítja azokat az URL-eket, amelyek loopback, privát, link-local (beleértve a felhőszolgáltatók metaadat-címeit) vagy más nem nyilvános címre oldódnak fel. Csak akkor kapcsolja be, ha a szervernek intranetes gépeket kell elérnie."
+      url_upload_allowed_hosts: Engedélyezett letöltési hosztok
+      url_upload_allowed_hosts_hint: "Soronként egy, pl. files.example.com, vagy az aldomainekhez *.example.com. Üresen hagyva bármely hoszt engedélyezett."
+      rest_api_warning: "A REST API ki van kapcsolva az Adminisztráció > Beállítások > API oldalon, ezért ezen a végponton sem működik az OAuth2, az API kulcsos és a HTTP Basic hitelesítés."
+      no_auth_warning: "Egyetlen hitelesítési mód sincs engedélyezve, ezért a végpont minden kérést elutasít."
+      tab_general: Általános
+      tab_prompts: Promptok
+      prompts_intro: "Szövegek, amelyeket ez a szerver az AI klienseknek ad. Minden mező a beépített alapértelmezéssel indul. Az alapértelmezésen hagyott mező a bővítmény frissítésekor is követi azt; az alapértelmezés visszaállításához törölje a mező tartalmát."
+      server_instructions: Szerverutasítások
+      server_instructions_hint: "Minden kliens megkapja csatlakozáskor. A legtöbb kliens a teljes beszélgetés idejére hozzáadja a modell kontextusához. A szöveg után mindig odakerül ennek a Redmine-nak a címe."
+      prompt_request_hint: "Írja a %{placeholder} jelölőt oda, ahová a felhasználó kérése kerüljön. Enélkül a kérés a szöveg végére kerül."
+      restore_default: Alapértelmezés visszaállítása
+      tab_tools: Eszközök
+      tools_intro: "Amit az egyes eszközök magukról és a paramétereikről az AI klienseknek elmondanak. Csak a leírások szerkeszthetők: a paraméterek neve, típusa és kötelezősége rögzített, mert a rendszer minden hívást ezek alapján ellenőriz. A lista minden eszközt tartalmaz, azokat is, amelyeket a csak olvasható mód vagy a felhasználó jogosultságai elrejtenek. A kliensek az eszközlistát általában kapcsolatonként egyszer kérik le, ezért a módosítások újracsatlakozáskor lépnek érvénybe."
+      tool_description: Leírás
+      parameter_required: kötelező
+      edited: szerkesztve
+      restore_defaults: Alapértelmezések visszaállítása
