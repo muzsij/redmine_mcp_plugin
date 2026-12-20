@@ -117,6 +117,10 @@ class RedmineMcpDcrPolicyTest < ActiveSupport::TestCase
   def test_access_grant_has_openid_request_association_exactly_once
     skip 'doorkeeper-openid_connect unavailable' unless DCR.available?
 
+    # Route drawing calls this, but Rails 8 defers drawing to the first request,
+    # and until the gem is configured it only queues the association.
+    DCR.configure!
+
     grant = Doorkeeper.config.access_grant_model
     DCR.attach_openid_request!
     DCR.attach_openid_request!
