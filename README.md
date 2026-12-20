@@ -400,6 +400,8 @@ Changes since then:
   token's scopes and Redmine's visibility rules. A token without
   `view_private_notes` or `view_issue_watchers` can neither read nor probe that
   data. Redmine's own classes are not patched.
+- **Work summary prompt:** `work_summary` replaces the original project's changelog
+  and QA history prompts. See [Prompts](#prompts).
 - **Stricter authentication:** an HTTP Basic header with a blank username is
   refused instead of falling back to the browser session. Client registration
   accepts only absolute HTTP(S) redirect URIs without credentials or fragments,
