@@ -50,68 +50,54 @@ class McpPromptsControllerTest < Redmine::ControllerTest
     post_mcp rpc('prompts/list'), api_key_headers(User.find(2))
 
     prompts = json_body['result']['prompts']
-    names = prompts.pluck('name')
-    assert_includes names, 'generate_changelog'
-    assert_includes names, 'qa_ticket_history_report'
-
-    changelog = prompts.find { |prompt| prompt['name'] == 'generate_changelog' }
-    assert_equal %w[request], changelog['arguments'].pluck('name')
-    assert(changelog['arguments'].none? { |arg| arg['required'] },
-           'generate_changelog advertises a single optional argument')
-
-    qa_report = prompts.find { |prompt| prompt['name'] == 'qa_ticket_history_report' }
-    assert_equal %w[request], qa_report['arguments'].pluck('name')
-    assert(qa_report['arguments'].none? { |arg| arg['required'] },
-           'qa_ticket_history_report advertises a single optional argument')
+    assert_equal %w[work_summary], prompts.pluck('name')
+    assert_equal %w[request], prompts.first['arguments'].pluck('name')
+    assert(prompts.first['arguments'].none? { |arg| arg['required'] },
+           'work_summary advertises a single optional argument')
   end
 
-  def test_prompts_get_renders_the_changelog_skill_from_a_request
-    post_mcp rpc('prompts/get', { 'name' => 'generate_changelog',
-                                  'arguments' => { 'request' => 'changelog for version 1.0, Bug tracker' } }),
+  def test_prompts_get_renders_the_work_summary_skill_from_a_request
+    post_mcp rpc('prompts/get', { 'name' => 'work_summary',
+                                  'arguments' => { 'request' => 'last week, eCookbook only' } }),
              api_key_headers(User.find(2))
 
     text = json_body['result']['messages'].first['content']['text']
-    assert_includes text, 'changelog for version 1.0, Bug tracker'
-    assert_includes text, 'Athena Ref.: #<issue id>'
+    assert_includes text, 'last week, eCookbook only'
+    assert_includes text, 'get_issue(include_journals: true)'
   end
 
   def test_prompts_get_succeeds_with_no_arguments
-    post_mcp rpc('prompts/get', { 'name' => 'generate_changelog' }), api_key_headers(User.find(2))
+    post_mcp rpc('prompts/get', { 'name' => 'work_summary' }), api_key_headers(User.find(2))
 
     assert_nil json_body['error'], 'an empty invocation must not be a -32602 error'
     text = json_body['result']['messages'].first['content']['text']
-    assert_includes text, 'Athena Ref.: #<issue id>'
+    assert_match(/no request/i, text)
+  end
+
+  def test_prompts_get_names_the_authenticated_users_language
+    user = User.find(2)
+    user.update_column(:language, 'hu')
+
+    post_mcp rpc('prompts/get', { 'name' => 'work_summary' }), api_key_headers(user)
+
+    text = json_body['result']['messages'].first['content']['text']
+    assert_includes text, 'Redmine profile language (locale code): hu'
   end
 
   def test_prompts_get_succeeds_with_a_long_or_url_bearing_request
-    {
-      'generate_changelog' => 'https://wiki.example.com/changelog-format',
-      'qa_ticket_history_report' => 'https://wiki.example.com/qa-report-format'
-    }.each do |prompt_name, url|
-      request = "#{'x' * 25_000} see #{url}"
-      post_mcp rpc('prompts/get', { 'name' => prompt_name,
-                                    'arguments' => { 'request' => request } }),
-               api_key_headers(User.find(2))
-
-      assert_nil json_body['error'], "#{prompt_name} must accept long or URL-bearing requests"
-      text = json_body['result']['messages'].first['content']['text']
-      assert_includes text, request
-    end
-  end
-
-  def test_prompts_get_renders_the_qa_report_skill_with_no_arguments
-    post_mcp rpc('prompts/get', { 'name' => 'qa_ticket_history_report' }),
+    request = "#{'x' * 25_000} see https://wiki.example.com/summary-format"
+    post_mcp rpc('prompts/get', { 'name' => 'work_summary',
+                                  'arguments' => { 'request' => request } }),
              api_key_headers(User.find(2))
 
-    assert_nil json_body['error'], 'an empty invocation must not be a -32602 error'
+    assert_nil json_body['error'], 'long or URL-bearing requests must be accepted'
     text = json_body['result']['messages'].first['content']['text']
-    assert_includes text, 'get_issue(include_journals: true)'
-    assert_match(/no request/i, text)
+    assert_includes text, request
   end
 
   def test_completion_complete_is_rejected_when_capability_is_not_advertised
     post_mcp rpc('completion/complete', {
-                   'ref' => { 'type' => 'ref/prompt', 'name' => 'qa_ticket_history_report' },
+                   'ref' => { 'type' => 'ref/prompt', 'name' => 'work_summary' },
                    'argument' => { 'name' => 'request', 'value' => '' }
                  }), api_key_headers(User.find(2))
 

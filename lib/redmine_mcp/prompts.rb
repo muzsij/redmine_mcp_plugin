@@ -11,8 +11,7 @@ module RedmineMcp
     class << self
       def all
         [
-          Prompts::GenerateChangelog,
-          Prompts::QaTicketHistoryReport
+          Prompts::WorkSummary
         ]
       end
     end

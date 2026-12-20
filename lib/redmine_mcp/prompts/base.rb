@@ -4,8 +4,8 @@ module RedmineMcp
   module Prompts
     # Base class for exposed prompts, a thin layer over the MCP SDK's
     # `MCP::Prompt`. A prompt renders deterministic instruction text with the
-    # caller's argument values substituted as inert data; it performs no Redmine
-    # access of its own. The read tools the rendered instructions invoke stay
+    # caller's argument values substituted as inert data; it reads no project
+    # data of its own. The read tools the rendered instructions invoke stay
     # independently authorized, so a prompt cannot widen what its caller may see.
     #
     # Subclasses declare the SDK prompt metadata (`prompt_name`, `title`,

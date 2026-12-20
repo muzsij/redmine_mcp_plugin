@@ -179,10 +179,10 @@ and response objects.
 [`McpServer.build`](lib/redmine_mcp/mcp_server.rb) mounts the prompts from
 [`Prompts.all`](lib/redmine_mcp/prompts.rb) and declares the `prompts`
 capability. It does not declare the `completions` capability or install a
-`completion/complete` handler because neither prompt offers argument completion. A
+`completion/complete` handler because no prompt offers argument completion. A
 [`Prompts::Base`](lib/redmine_mcp/prompts/base.rb) subclass renders
 instruction text for `prompts/get` with its argument values substituted as inert
-data; it performs no Redmine access of its own, so prompts carry no per-user
+data; it reads no project data of its own, so prompts carry no per-user
 discovery gate and the read tools their instructions name stay independently
 authorized. Unlike a tool, a prompt therefore cannot widen what its caller may see.
 
@@ -198,16 +198,14 @@ request to the server instructions after any edit. The `url` in record results i
 built from that same base URL, so a client gets links on the address it connected to.
 
 The request is serialized losslessly as one inert JSON string with no server-side
-validation: the server never dereferences it, both rendered skills are read-only,
+validation: the server never dereferences it, the rendered skill is read-only,
 and every named read tool remains independently authorized. JSON string encoding
 keeps newlines, markup delimiters, and command-like text inside the data boundary.
-`qa_ticket_history_report` resolves
-project/category/version/date scope conversationally, asks for a bound or a missing
-date endpoint instead of rejecting the invocation, and proposes returned/reproved
-statuses from `list_statuses` for the user to confirm. Its business-hour baseline
-uses America/Sao_Paulo, Monday-Friday 09:00-12:00 and 13:00-18:00, excludes
-weekends, does not account for holidays, and leaves an open issue's current-owner
-interval ongoing and outside totals rather than synthesizing a cutoff.
+`work_summary` asks for a period when none is given, credits work to the author of a
+time entry, journal, or issue rather than to the assignee, and reports only logged
+hours. The server cannot see the conversation, so the instructions leave the output
+language to the model; the request section adds the caller's Redmine profile language
+as the fallback for a conversation that has no user text yet.
 
 ### Resources and attachments
 

@@ -280,21 +280,20 @@ offered to every authenticated user and cannot widen what the caller may see.
 
 | Prompt | Purpose |
 |---|---|
-| `generate_changelog` | Produce an Athena-style changelog for the visible issues of one project version filtered by a single tracker. Takes a single optional `request` argument: free text describing the desired changelog (which version, optional tracker, optional format notes). It may be omitted; the skill then asks what you want and resolves scope interactively through the read tools, defaulting to the house Athena format. |
-| `qa_ticket_history_report` | Produce a scoped QA ticket-history report with São Paulo business-hour ownership, retest counting, and Dev/QA identification. Takes one optional `request`: free text naming a project/category/version and/or period, plus any format or calendar overrides. It may be omitted; the skill asks only for missing or ambiguous scope, proposes returned/reproved statuses from the real catalog for confirmation, and then uses the read tools. Weekends are excluded, holidays are not accounted for, and an open issue's ongoing owner interval is excluded from totals. |
+| `work_summary` | Summarize who worked on what in a day, week, month, or any other period, from time entries and issue history. Takes one optional `request`: free text naming the period, plus optional projects, people, language, or format notes. It may be omitted; the skill then asks for the period. Work is credited to whoever logged time, updated, or created an issue, never to the assignee alone, and only logged hours are reported. The summary is written in the language of the conversation. Each changed issue's history is fetched separately, so narrow a month-long summary to a project or person where you can. |
 
-Both prompts take a single free-text argument. The server offers no prompt-argument
+The prompt takes a single free-text argument. The server offers no prompt-argument
 completion capability. Request text is represented losslessly as inert data and is
 never dereferenced, so a long body, path, URL, or delimiter-like text in your notes
-is accepted rather than refused. The skills are read-only, and every read tool they
-name independently enforces the caller's permissions and record visibility.
+is accepted rather than refused. The skill is read-only, and every read tool it
+names independently enforces the caller's permissions and record visibility.
 
 ### Editing the prompts and tool descriptions
 
 **Administration > Plugins > Redmine MCP > Configure** has two tabs of
 model-facing text:
 
-* **Prompts**: the text of both prompts, and the server instructions every
+* **Prompts**: the text of each prompt, and the server instructions every
   client receives when it connects. The server always adds a sentence naming this
   Redmine's address after them.
 * **Tools**: each tool's description and each parameter's description, as
